@@ -1,0 +1,1291 @@
+`
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Do You Know Me Best? - Premium Interactive Game</title>
+    <!-- Tailwind CSS (Direct CDN) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        outfit: ['Outfit', 'sans-serif'],
+                        signature: ['Great Vibes', 'cursive']
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Great+Vibes&display=swap" rel="stylesheet">
+    <!-- html2canvas for capturing certificate as image -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <!-- Canvas Confetti Library -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    
+    <style>
+        body {
+            font-family: 'Outfit', sans-serif;
+            transition: background-color 0.4s ease, color 0.4s ease;
+        }
+        .tap-scale:active {
+            transform: scale(0.96);
+        }
+        /* Fire Streak animations */
+        @keyframes pulse-fire {
+            0%, 100% { transform: scale(1); opacity: 0.9; }
+            50% { transform: scale(1.08); opacity: 1; filter: drop-shadow(0 0 10px #f97316); }
+        }
+        .fire-active {
+            animation: pulse-fire 1s infinite alternate;
+        }
+        /* Custom scrollbar for answer review */
+        ::-webkit-scrollbar {
+            width: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.1);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(99, 102, 241, 0.4);
+            border-radius: 10px;
+        }
+        /* Live Heartbeat SVG Animation */
+        @keyframes heartbeat-wave {
+            0% { stroke-dashoffset: 600; }
+            100% { stroke-dashoffset: 0; }
+        }
+        .heartbeat-path {
+            stroke-dasharray: 600;
+            stroke-dashoffset: 600;
+            animation: heartbeat-wave 3s linear infinite;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-3 sm:p-6 bg-slate-950 text-slate-100 dark:bg-slate-950 dark:text-slate-100 transition-all duration-300">
+
+    <!-- MAIN CONTAINER CARD -->
+    <div id="main-card" class="w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden p-5 sm:p-7 relative transition-all duration-300 bg-slate-900/90 border border-slate-800 dark:bg-slate-900/90 dark:border-slate-800 light:bg-white/95 light:border-slate-200">
+        
+        <!-- ==================== TOP CONTROL BAR ==================== -->
+        <div class="flex justify-between items-center mb-6 pb-4 border-b border-slate-800 dark:border-slate-800 light:border-slate-200">
+            <div class="flex items-center gap-2">
+                <span class="text-xl">🤫</span>
+                <span class="text-sm font-bold tracking-wide bg-gradient-to-r from-indigo-400 to-purple-400 light:from-indigo-600 light:to-purple-600 bg-clip-text text-transparent">
+                    Who Knows Me?
+                </span>
+            </div>
+            
+            <div class="flex items-center gap-2">
+                <!-- Music BGM Switch -->
+                <button onclick="toggleBGMState()" id="bgm-control-btn" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 light:bg-slate-100 light:hover:bg-slate-200 text-slate-300 light:text-slate-700 tap-scale flex items-center justify-center text-xs font-semibold gap-1 transition-all" title="Toggle Ambient Music">
+                    <span id="bgm-icon">🎵 Off</span>
+                </button>
+                <!-- Sound Effects Switch -->
+                <button onclick="toggleAudioState()" id="sound-control-btn" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 light:bg-slate-100 light:hover:bg-slate-200 text-slate-300 light:text-slate-700 tap-scale flex items-center justify-center text-xs transition-all" title="Sound FX On/Off">
+                    <span id="sound-icon">🔊 FX</span>
+                </button>
+                <!-- Dark/Light Theme Button -->
+                <button onclick="toggleVisualTheme()" id="theme-control-btn" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 light:bg-slate-100 light:hover:bg-slate-200 text-slate-300 light:text-slate-700 tap-scale flex items-center justify-center text-xs transition-all" title="Toggle Light/Dark Theme">
+                    <span id="theme-icon">🌙 Mode</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Decorative Blurs -->
+        <div id="dynamic-bg-glow-left" class="absolute -top-12 -left-12 w-32 h-32 bg-indigo-500 rounded-full blur-3xl opacity-20 pointer-events-none transition-all duration-500"></div>
+        <div id="dynamic-bg-glow-right" class="absolute -bottom-12 -right-12 w-32 h-32 bg-purple-500 rounded-full blur-3xl opacity-20 pointer-events-none transition-all duration-500"></div>
+
+        <!-- ==================== SCREEN 1: WELCOME SCREEN ==================== -->
+        <div id="screen-welcome" class="space-y-5 text-center py-2 relative z-10">
+            <div class="w-20 h-20 bg-gradient-to-tr from-indigo-500 to-purple-500 rounded-3xl mx-auto flex items-center justify-center shadow-xl transform rotate-6 hover:rotate-12 transition-all">
+                <span class="text-4xl">🧐</span>
+            </div>
+            
+            <div class="space-y-1">
+                <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400 bg-clip-text text-transparent font-sans">
+                    Do You Know Me Best?
+                </h1>
+                <p class="text-slate-400 light:text-slate-600 text-xs sm:text-sm">
+                    I have created an ultimate 29-question challenge about my lifestyle, choices, and secrets.
+                </p>
+            </div>
+
+            <!-- Guidelines Info Board -->
+            <div class="bg-slate-850/70 light:bg-slate-50 border border-slate-800 light:border-slate-200 rounded-2xl p-4 text-left space-y-2">
+                <p class="text-xs font-bold uppercase text-indigo-400 light:text-indigo-600 tracking-wider flex items-center gap-1">
+                    🚀 Game Rules & Lifelines:
+                </p>
+                <ul class="text-[11px] text-slate-300 light:text-slate-600 space-y-1 list-disc pl-4 leading-relaxed">
+                    <li>There are <span class="font-bold text-indigo-300 light:text-indigo-600">29 questions</span> in total.</li>
+                    <li>⏱️ You have <span class="font-bold text-amber-400">15 seconds</span> live countdown timer per question.</li>
+                    <li>💡 <span class="font-bold text-indigo-300 light:text-indigo-600">50:50 Lifeline</span> (removes 2 wrong answers).</li>
+                    <li>⏭️ <span class="font-bold text-indigo-300 light:text-indigo-600">Skip Lifeline</span> (skip without losing points!).</li>
+                    <li>🔥 <span class="font-bold text-orange-400">Streak Mode</span> - consecutive correct answers ignite a fire combo!</li>
+                </ul>
+            </div>
+
+            <!-- Player Setup -->
+            <div class="space-y-4 pt-1">
+                <div>
+                    <div class="flex justify-between items-center mb-1.5">
+                        <label class="block text-left text-xs font-semibold text-slate-400 light:text-slate-500 uppercase tracking-wide">Enter Your Name:</label>
+                        <!-- Funny Random Name Generator -->
+                        <button onclick="generateFunnyNickName()" class="text-[11px] font-semibold text-indigo-400 light:text-indigo-600 hover:underline">
+                            🤪 Random Funny Name?
+                        </button>
+                    </div>
+                    <input type="text" id="player-name" placeholder="E.g., Riya, Sayan, Sneha..." 
+                           class="w-full px-4 py-3 rounded-xl bg-slate-950 light:bg-slate-50 border border-slate-800 light:border-slate-200 text-white light:text-slate-900 placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm transition-all">
+                </div>
+                
+                <button onclick="startQuizEngine()" class="w-full py-3.5 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 hover:opacity-95 text-white font-bold rounded-xl shadow-lg shadow-purple-500/20 transition-all duration-200 tap-scale">
+                    Launch Game & Play 🎮
+                </button>
+            </div>
+
+            <!-- Live Score Record Board -->
+            <div id="leaderboard-preview" class="hidden pt-3 border-t border-slate-800 light:border-slate-200 text-left">
+                <h4 class="text-xs font-bold text-slate-400 light:text-slate-500 uppercase tracking-wider mb-2">🏆 High Scores:</h4>
+                <div id="leaderboard-rows" class="space-y-1.5 text-xs">
+                    <!-- Dynamic rows -->
+                </div>
+            </div>
+
+            <!-- DYNAMIC CREATOR CREDIT SECTION -->
+            <div class="pt-4 border-t border-slate-800/60 dark:border-slate-800/60 light:border-slate-200 text-center text-xs text-slate-400 dark:text-slate-400 light:text-slate-500">
+                <p class="font-medium">Created with ❤️ by <span class="font-bold text-indigo-400 dark:text-indigo-400 light:text-indigo-600">Sohom Giri</span></p>
+                <a href="https://instagram.com/itz_sg_056" target="_blank" class="inline-flex items-center gap-1 mt-1.5 text-pink-400 dark:text-pink-400 light:text-pink-600 hover:opacity-80 transition-all font-semibold tap-scale">
+                    📸 Instagram: <span class="underline">@itz_sg_056</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- ==================== SCREEN 2: ACTIVE QUIZ WORKSPACE ==================== -->
+        <div id="screen-quiz" class="hidden space-y-5 relative z-10">
+            
+            <!-- Quiz Status Panel -->
+            <div class="grid grid-cols-3 gap-2 bg-slate-850/80 light:bg-slate-100/80 p-3 rounded-xl border border-slate-800 light:border-slate-200 text-center items-center">
+                <div class="text-left flex flex-col justify-center">
+                    <span class="text-[10px] text-slate-400 light:text-slate-500 uppercase font-semibold">Progress</span>
+                    <span id="quiz-progress" class="text-xs sm:text-sm font-bold text-indigo-300 light:text-indigo-600">Q 1/29</span>
+                </div>
+
+                <!-- Timer Indicator with glowing ring -->
+                <div class="relative w-11 h-11 mx-auto flex items-center justify-center">
+                    <svg class="w-full h-full transform -rotate-90">
+                        <circle cx="22" cy="22" r="18" class="stroke-slate-800 light:stroke-slate-200 fill-none" stroke-width="3" />
+                        <circle id="timer-ring-indicator" cx="22" cy="22" r="18" class="stroke-indigo-500 fill-none transition-all duration-1000" stroke-width="3" stroke-dasharray="113" stroke-dashoffset="0" />
+                    </svg>
+                    <span id="timer-numeric-val" class="absolute text-xs font-bold text-white light:text-slate-900">15</span>
+                </div>
+
+                <div class="text-right flex flex-col justify-center items-end">
+                    <span class="text-[10px] text-slate-400 light:text-slate-500 uppercase font-semibold">Points</span>
+                    <span id="quiz-score" class="text-xs sm:text-sm font-bold text-emerald-400 light:text-emerald-600">0</span>
+                </div>
+            </div>
+
+            <!-- Dynamic Excitement Biosensor Pulse (Heartbeat ECG Line) -->
+            <div class="bg-slate-950/50 light:bg-slate-55 border border-slate-850 light:border-slate-250 p-2 rounded-xl flex items-center justify-between">
+                <span class="text-[10px] text-slate-400 light:text-slate-500 font-semibold flex items-center gap-1">
+                    ❤️ Excitement Sensor: <span id="pulse-rate-text" class="text-indigo-400 font-bold">75 BPM</span>
+                </span>
+                <svg id="heart-pulse-svg" class="w-24 h-6 text-indigo-500" viewBox="0 0 100 25" fill="none">
+                    <path class="heartbeat-path" d="M0,12.5 L30,12.5 L35,2 L40,23 L45,12.5 L100,12.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </div>
+
+            <!-- Streak Info & Double Points Alert Panel -->
+            <div class="flex justify-between items-center empty:hidden px-1">
+                <div id="streak-badge" class="hidden flex items-center gap-1 bg-gradient-to-r from-orange-500 to-red-600 px-3 py-1 rounded-full text-[10px] font-bold text-white fire-active">
+                    <span>🔥</span> <span id="streak-count">0</span> STREAK
+                </div>
+                
+                <!-- Risk/Reward 2X Score Indicator -->
+                <div id="double-score-indicator" class="hidden flex items-center gap-1 bg-indigo-600/30 border border-indigo-500/40 text-[10px] text-indigo-300 px-2.5 py-1 rounded-lg font-semibold animate-pulse">
+                    ⚡ 2X Active! (Next correct is +2!)
+                </div>
+            </div>
+
+            <!-- Active Question Panel -->
+            <div class="bg-gradient-to-br from-indigo-950/40 to-slate-900/40 light:from-indigo-50 light:to-purple-50 p-4 sm:p-5 rounded-2xl border border-indigo-500/20 light:border-indigo-100 relative overflow-hidden">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-xs font-semibold text-purple-400 light:text-purple-600 uppercase tracking-wide">Question</span>
+                    
+                    <!-- Lifelines Hub -->
+                    <div class="flex gap-1.5">
+                        <button id="lifeline-5050" onclick="useLifeline5050()" class="px-2 py-1 rounded-lg bg-indigo-600/20 border border-indigo-500/30 text-[10px] font-bold text-indigo-300 hover:bg-indigo-600/40 transition-all tap-scale">
+                            💡 50:50
+                        </button>
+                        <button id="lifeline-skip" onclick="useSkipLifeline()" class="px-2 py-1 rounded-lg bg-indigo-600/20 border border-indigo-500/30 text-[10px] font-bold text-indigo-300 hover:bg-indigo-600/40 transition-all tap-scale">
+                            ⏭️ Skip
+                        </button>
+                        <button id="powerup-double" onclick="activateDoubleScore()" class="px-2 py-1 rounded-lg bg-purple-600/20 border border-purple-500/30 text-[10px] font-bold text-purple-300 hover:bg-purple-600/40 transition-all tap-scale" title="Risk & Reward Power-up">
+                            ⚡ x2
+                        </button>
+                    </div>
+                </div>
+                <h3 id="question-text" class="font-bold text-base sm:text-lg text-white light:text-slate-900 leading-relaxed"></h3>
+            </div>
+
+            <!-- Answers Selection Grid -->
+            <div id="options-container" class="space-y-2.5">
+                <!-- Injected elements -->
+            </div>
+        </div>
+
+        <!-- ==================== SCREEN 3: END RESULT & ENGAGEMENTS ==================== -->
+        <div id="screen-results" class="hidden space-y-5 relative z-10">
+            
+            <!-- Result Meme Reaction Card -->
+            <div class="text-center space-y-1">
+                <span id="meme-emoji" class="text-5xl block transform hover:scale-110 transition duration-300">🏆</span>
+                <h2 id="result-headline" class="text-xl sm:text-2xl font-extrabold text-white light:text-slate-950 text-gradient">Assessment Results!</h2>
+                <p id="meme-comment" class="text-xs text-slate-400 light:text-slate-600 italic px-4 leading-relaxed"></p>
+            </div>
+
+            <!-- Dynamic Dosti Chemistry Gauge -->
+            <div class="bg-gradient-to-r from-slate-950 to-slate-900 border border-slate-800 p-4 rounded-2xl flex flex-col items-center justify-center space-y-2">
+                <span class="text-xs font-bold text-indigo-300 uppercase tracking-wide">🧪 Chemistry Compatibility Meter:</span>
+                <div class="flex items-center gap-4 w-full justify-center">
+                    <!-- Gauge ring -->
+                    <div class="relative w-16 h-16">
+                        <svg class="w-full h-full transform -rotate-90">
+                            <circle cx="32" cy="32" r="26" class="stroke-slate-800 fill-none" stroke-width="5" />
+                            <circle id="chemistry-progress-ring" cx="32" cy="32" r="26" class="stroke-gradient stroke-pink-500 fill-none transition-all duration-1000" stroke-width="5" stroke-dasharray="163" stroke-dashoffset="163" />
+                        </svg>
+                        <span id="chemistry-percentage-text" class="absolute inset-0 flex items-center justify-center text-xs font-extrabold text-white">0%</span>
+                    </div>
+                    <div class="text-left">
+                        <div id="chemistry-label" class="text-sm font-bold text-pink-400">Loading...</div>
+                        <div class="text-[10px] text-slate-400">Connection strength calculated perfectly!</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dynamic Speed Heatmap Analysis -->
+            <div class="bg-slate-900 border border-slate-800 p-3 rounded-2xl space-y-2 text-center">
+                <span class="text-[11px] font-bold text-purple-300 uppercase block tracking-wider">⚡ Response Speed Analysis:</span>
+                <div class="grid grid-cols-3 gap-2">
+                    <div class="p-2 bg-emerald-950/40 border border-emerald-500/20 rounded-xl">
+                        <span class="block text-lg">⚡</span>
+                        <span class="block text-[9px] text-slate-400 uppercase font-semibold">Bullet Speed</span>
+                        <span id="bullet-speed-count" class="text-sm font-bold text-emerald-400">0</span>
+                    </div>
+                    <div class="p-2 bg-indigo-950/40 border border-indigo-500/20 rounded-xl">
+                        <span class="block text-lg">🎯</span>
+                        <span class="block text-[9px] text-slate-400 uppercase font-semibold">Perfect Pace</span>
+                        <span id="perfect-speed-count" class="text-sm font-bold text-indigo-400">0</span>
+                    </div>
+                    <div class="p-2 bg-orange-950/40 border border-orange-500/20 rounded-xl">
+                        <span class="block text-lg">🐢</span>
+                        <span class="block text-[9px] text-slate-400 uppercase font-semibold">Slow Turtle</span>
+                        <span id="lazy-speed-count" class="text-sm font-bold text-orange-400">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Summary Scores Panel -->
+            <div class="bg-slate-850/60 light:bg-slate-100/65 border border-slate-800 light:border-slate-200 p-3 rounded-2xl flex justify-around items-center text-center">
+                <div>
+                    <span class="block text-[10px] text-slate-400 light:text-slate-500 uppercase font-semibold">Final Score</span>
+                    <span id="final-score" class="text-2xl font-extrabold text-indigo-400 light:text-indigo-600">0 / 29</span>
+                </div>
+                <div class="h-8 w-[1px] bg-slate-800 light:bg-slate-200"></div>
+                <div>
+                    <span class="block text-[10px] text-slate-400 light:text-slate-500 uppercase font-semibold">Accuracy</span>
+                    <span id="accuracy-rate" class="text-2xl font-extrabold text-emerald-400 light:text-emerald-600">0%</span>
+                </div>
+                <div class="h-8 w-[1px] bg-slate-800 light:bg-slate-200"></div>
+                <div>
+                    <span class="block text-[10px] text-slate-400 light:text-slate-500 uppercase font-semibold">High Streak</span>
+                    <span id="highest-streak-val" class="text-2xl font-extrabold text-orange-400">0</span>
+                </div>
+            </div>
+
+            <!-- Custom Friendship Certificate Frame -->
+            <div id="certificate-wrapper" class="p-1 rounded-2xl bg-gradient-to-tr from-amber-400 via-yellow-500 to-amber-600 shadow-xl overflow-hidden">
+                <div id="certificate-container" class="bg-slate-950 rounded-xl p-4 sm:p-5 relative overflow-hidden text-center text-slate-100 flex flex-col justify-between aspect-[1.41/1] border border-amber-500/10">
+                    <!-- Background Seal Pattern -->
+                    <div class="absolute inset-0 flex items-center justify-center opacity-[0.03] pointer-events-none select-none">
+                        <span class="text-8xl">👑</span>
+                    </div>
+                    <!-- Corner Stars design -->
+                    <div class="absolute top-2 left-2 text-amber-500/40 text-[9px]">★</div>
+                    <div class="absolute top-2 right-2 text-amber-500/40 text-[9px]">★</div>
+                    <div class="absolute bottom-2 left-2 text-amber-500/40 text-[9px]">★</div>
+                    <div class="absolute bottom-2 right-2 text-amber-500/40 text-[9px]">★</div>
+
+                    <div class="space-y-0.5 relative z-10">
+                        <span class="text-[8px] uppercase tracking-[0.2em] text-amber-400 font-bold block">Official Friendship Declaration</span>
+                        <h4 class="text-base sm:text-lg font-bold text-amber-100 tracking-wide font-serif">Certificate of Kinship</h4>
+                        <p class="text-[8px] text-slate-400 italic">This proud declaration is presented to</p>
+                    </div>
+
+                    <div class="my-1 relative z-10">
+                        <h5 id="cert-user-name" class="text-lg sm:text-xl font-bold text-white tracking-wide border-b border-dashed border-slate-800 pb-0.5 max-w-[80%] mx-auto font-sans">User Name</h5>
+                        <p class="text-[8px] sm:text-[9px] text-slate-300 mt-1.5 max-w-[90%] mx-auto leading-relaxed">
+                            For demonstrating incredible understanding, shared values, and high personal compatibility with an outstanding final assessment score of <span id="cert-score" class="font-extrabold text-amber-400">0 / 29</span>.
+                        </p>
+                    </div>
+
+                    <div class="flex justify-between items-end relative z-10 px-1">
+                        <div class="text-left">
+                            <span class="block text-[6px] uppercase tracking-wider text-slate-500">Date of Verification</span>
+                            <span id="cert-date" class="block text-[8px] font-semibold text-amber-100/90 mt-0.5">Date</span>
+                        </div>
+                        <div class="text-right">
+                            <span class="block text-[6px] uppercase tracking-wider text-slate-500">Authorized Signature</span>
+                            <!-- AUTHENTIC SIGNATURE BY SOHOM GIRI -->
+                            <span class="font-signature text-amber-400 text-base block leading-none transform -rotate-3 mt-1">Sohom Giri</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interactive Action buttons -->
+            <div class="grid grid-cols-2 gap-3">
+                <button onclick="downloadScreenshotCertificate()" class="py-2.5 bg-gradient-to-r from-amber-500 to-yellow-600 hover:from-amber-600 hover:to-yellow-700 text-slate-950 font-bold rounded-xl flex items-center justify-center gap-2 text-xs shadow-lg shadow-amber-500/15 tap-scale">
+                    💾 Save Certificate
+                </button>
+                <button onclick="shareScoreCard()" class="py-2.5 bg-slate-800 border border-slate-700 hover:bg-slate-750 text-white font-bold rounded-xl flex items-center justify-center gap-2 text-xs tap-scale">
+                    💬 Share Score Card
+                </button>
+            </div>
+
+            <!-- Answer Verification Section -->
+            <div class="pt-3 border-t border-slate-800 light:border-slate-200 space-y-2">
+                <h3 class="text-xs font-semibold text-slate-300 light:text-slate-700 flex items-center gap-1.5">
+                    📖 Review All Correct Answers:
+                </h3>
+                
+                <div class="space-y-2 max-h-40 overflow-y-auto pr-1 text-xs">
+                    <div class="bg-slate-950 light:bg-slate-50 p-2.5 rounded-xl border border-slate-850 light:border-slate-250 space-y-2">
+                        <div class="flex justify-between text-[9px] border-b border-slate-800 light:border-slate-200 pb-1 text-slate-500 font-semibold">
+                            <span>Question Description</span>
+                            <span>Correct Answer</span>
+                        </div>
+                        <div id="answer-key-list" class="space-y-1.5 pt-1">
+                            <!-- Injected rows -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- DYNAMIC CREATOR CREDIT SECTION -->
+            <div class="pt-4 border-t border-slate-800/60 dark:border-slate-800/60 light:border-slate-200 text-center text-xs text-slate-400 dark:text-slate-400 light:text-slate-500">
+                <p class="font-medium">Created with ❤️ by <span class="font-bold text-indigo-400 dark:text-indigo-400 light:text-indigo-600">Sohom Giri</span></p>
+                <a href="https://instagram.com/itz_sg_056" target="_blank" class="inline-flex items-center gap-1 mt-1.5 text-pink-400 dark:text-pink-400 light:text-pink-600 hover:opacity-80 transition-all font-semibold tap-scale">
+                    📸 Instagram: <span class="underline">@itz_sg_056</span>
+                </a>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- AUDIO GENERATION ENGINE & WEB AUDIO SYSTEM -->
+    <script>
+        let audioCtxInstance = null;
+        let isAudioMuted = false;
+        let isBGMMuted = true;
+        
+        // Procedural Ambient Background Music (BGM Synth Loop) Variables
+        let bgmTimer = null;
+        let bgmSequenceStep = 0;
+        const bgmChords = [
+            [261.63, 329.63, 392.00, 523.25], // C Major
+            [293.66, 349.23, 440.00, 587.33], // D Minor
+            [349.23, 440.00, 523.25, 698.46], // F Major
+            [392.00, 493.88, 587.33, 783.99]  // G Major
+        ];
+
+        function initializeAudioEngine() {
+            if (!audioCtxInstance) {
+                audioCtxInstance = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtxInstance.state === 'suspended') {
+                audioCtxInstance.resume();
+            }
+        }
+
+        // Procedural melody BGM Synth
+        function startAmbientBgm() {
+            if (isBGMMuted) return;
+            initializeAudioEngine();
+            if (!audioCtxInstance) return;
+
+            // Simple step loop playing soft synth ambient tones
+            bgmTimer = setInterval(() => {
+                if (isBGMMuted) return;
+                try {
+                    const chord = bgmChords[Math.floor(Math.random() * bgmChords.length)];
+                    const note = chord[bgmSequenceStep % chord.length];
+                    
+                    const osc = audioCtxInstance.createOscillator();
+                    const filter = audioCtxInstance.createBiquadFilter();
+                    const gain = audioCtxInstance.createGain();
+                    
+                    osc.connect(filter);
+                    filter.connect(gain);
+                    gain.connect(audioCtxInstance.destination);
+                    
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(note, audioCtxInstance.currentTime);
+                    
+                    filter.type = 'lowpass';
+                    filter.frequency.setValueAtTime(800, audioCtxInstance.currentTime);
+                    
+                    gain.gain.setValueAtTime(0.015, audioCtxInstance.currentTime); // Low background volume
+                    gain.gain.exponentialRampToValueAtTime(0.0001, audioCtxInstance.currentTime + 1.8);
+                    
+                    osc.start();
+                    osc.stop(audioCtxInstance.currentTime + 2.0);
+                    
+                    bgmSequenceStep++;
+                } catch (err) {
+                    console.warn("BGM scheduler exception:", err);
+                }
+            }, 1000);
+        }
+
+        function stopAmbientBgm() {
+            if (bgmTimer) {
+                clearInterval(bgmTimer);
+                bgmTimer = null;
+            }
+        }
+
+        function toggleBGMState() {
+            isBGMMuted = !isBGMMuted;
+            const btn = document.getElementById('bgm-control-btn');
+            if (isBGMMuted) {
+                btn.innerHTML = "🎵 Off";
+                stopAmbientBgm();
+            } else {
+                btn.innerHTML = "🎶 On";
+                initializeAudioEngine();
+                startAmbientBgm();
+            }
+            playSynthFX('tick');
+        }
+
+        function playSynthFX(type, customPitch = null) {
+            if (isAudioMuted) return;
+            initializeAudioEngine();
+            if (!audioCtxInstance) return;
+
+            try {
+                const osc = audioCtxInstance.createOscillator();
+                const gain = audioCtxInstance.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtxInstance.destination);
+
+                if (type === 'correct') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(523.25, audioCtxInstance.currentTime); // C5
+                    osc.frequency.setValueAtTime(659.25, audioCtxInstance.currentTime + 0.08); // E5
+                    osc.frequency.setValueAtTime(783.99, audioCtxInstance.currentTime + 0.16); // G5
+                    gain.gain.setValueAtTime(0.12, audioCtxInstance.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, audioCtxInstance.currentTime + 0.35);
+                    osc.start();
+                    osc.stop(audioCtxInstance.currentTime + 0.4);
+                } else if (type === 'wrong') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(200, audioCtxInstance.currentTime);
+                    osc.frequency.linearRampToValueAtTime(100, audioCtxInstance.currentTime + 0.3);
+                    gain.gain.setValueAtTime(0.08, audioCtxInstance.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, audioCtxInstance.currentTime + 0.35);
+                    osc.start();
+                    osc.stop(audioCtxInstance.currentTime + 0.35);
+                } else if (type === 'streak') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(440, audioCtxInstance.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(1300, audioCtxInstance.currentTime + 0.45);
+                    gain.gain.setValueAtTime(0.12, audioCtxInstance.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, audioCtxInstance.currentTime + 0.5);
+                    osc.start();
+                    osc.stop(audioCtxInstance.currentTime + 0.5);
+                } else if (type === 'applause') {
+                    const notes = [329.63, 392.00, 523.25, 659.25, 783.99, 1046.50];
+                    notes.forEach((note, idx) => {
+                        const tempOsc = audioCtxInstance.createOscillator();
+                        const tempGain = audioCtxInstance.createGain();
+                        tempOsc.connect(tempGain);
+                        tempGain.connect(audioCtxInstance.destination);
+                        tempOsc.type = 'triangle';
+                        tempOsc.frequency.setValueAtTime(note, audioCtxInstance.currentTime + (idx * 0.08));
+                        tempGain.gain.setValueAtTime(0.06, audioCtxInstance.currentTime + (idx * 0.08));
+                        tempGain.gain.exponentialRampToValueAtTime(0.001, audioCtxInstance.currentTime + (idx * 0.08) + 0.25);
+                        tempOsc.start(audioCtxInstance.currentTime + (idx * 0.08));
+                        tempOsc.stop(audioCtxInstance.currentTime + (idx * 0.08) + 0.25);
+                    });
+                } else if (type === 'tick') {
+                    // Crisp tick-tick sound
+                    const pitch = customPitch ? customPitch : 700;
+                    osc.frequency.setValueAtTime(pitch, audioCtxInstance.currentTime);
+                    gain.gain.setValueAtTime(0.04, audioCtxInstance.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, audioCtxInstance.currentTime + 0.04);
+                    osc.start();
+                    osc.stop(audioCtxInstance.currentTime + 0.05);
+                } else if (type === 'lifeline') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(250, audioCtxInstance.currentTime);
+                    osc.frequency.linearRampToValueAtTime(900, audioCtxInstance.currentTime + 0.3);
+                    gain.gain.setValueAtTime(0.1, audioCtxInstance.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, audioCtxInstance.currentTime + 0.32);
+                    osc.start();
+                    osc.stop(audioCtxInstance.currentTime + 0.32);
+                }
+            } catch (err) {
+                console.warn("Audio Synthesizer exception caught:", err);
+            }
+        }
+
+        function toggleAudioState() {
+            isAudioMuted = !isAudioMuted;
+            const icon = document.getElementById('sound-icon');
+            if (isAudioMuted) {
+                icon.innerText = "🔇 FX";
+            } else {
+                icon.innerText = "🔊 FX";
+                initializeAudioEngine();
+                playSynthFX('tick');
+            }
+        }
+
+        // DYNAMIC NICKNAME GENERATOR (Latin Fun names in English)
+        const FUNNY_NICKNAMES = [
+            "Luchi Master", "Choco Lover", "Sleepy Head", "Coffee Addict", "Bhaat Gunda", 
+            "Biryani Warrior", "Chatter Box", "Lazy Panda", "Rockstar Friend", "Mini Don",
+            "Meme Specialist", "Drama Queen", "Backbencher", "Laltu", "Phuchka Fanatic"
+        ];
+
+        function generateFunnyNickName() {
+            initializeAudioEngine();
+            const randomIndex = Math.floor(Math.random() * FUNNY_NICKNAMES.length);
+            const generatedName = FUNNY_NICKNAMES[randomIndex];
+            document.getElementById('player-name').value = generatedName;
+            playSynthFX('correct');
+        }
+
+        // LIGHT & DARK THEME SWITCHER
+        let isDarkModeActive = true;
+
+        function toggleVisualTheme() {
+            const htmlElement = document.documentElement;
+            const mainCard = document.getElementById('main-card');
+            const themeIcon = document.getElementById('theme-icon');
+
+            if (isDarkModeActive) {
+                // Switch to Light Mode
+                htmlElement.classList.remove('dark');
+                mainCard.classList.remove('bg-slate-900/90', 'border-slate-800');
+                mainCard.classList.add('bg-white/95', 'border-slate-200');
+                themeIcon.innerText = "☀️ Mode";
+                isDarkModeActive = false;
+            } else {
+                // Switch to Dark Mode
+                htmlElement.classList.add('dark');
+                mainCard.classList.remove('bg-white/95', 'border-slate-200');
+                mainCard.classList.add('bg-slate-900/90', 'border-slate-800');
+                themeIcon.innerText = "🌙 Mode";
+                isDarkModeActive = true;
+            }
+            playSynthFX('tick');
+        }
+
+        // 29 ASSESSMENT QUESTION DATABASE (Original + All New answered questions)
+        const PROFILE_ASSESSMENTS = [
+            {
+                q: "What is my absolute favorite food?",
+                options: ["Biryani", "Chicken", "Mutton Kosha", "Burger"],
+                ans: 1 // Chicken
+            },
+            {
+                q: "Which chocolate do I like to eat the most?",
+                options: ["Dairy Milk Silk", "KitKat Dark", "Ferrero Rocher", "Amul Dark"],
+                ans: 0 // Dairy Milk Silk
+            },
+            {
+                q: "What is my ultimate favorite color?",
+                options: ["Deep Black", "Blue", "Crimson Red", "White"],
+                ans: 1 // Blue
+            },
+            {
+                q: "What is my core hobby/passion?",
+                options: ["Gaming", "Guitar", "Photography", "Sketching"],
+                ans: 1 // Guitar
+            },
+            {
+                q: "Which song is currently my most favorite?",
+                options: ["Tum Hi Ho", "Channa Mereya", "Teri Meri kahani", "Kesariya"],
+                ans: 2 // Teri Meri kahani
+            },
+            {
+                q: "Who is my absolute favorite singer?",
+                options: ["Arijit Singh", "Atif Aslam", "Darshan Raval", "Anupam Roy"],
+                ans: 0 // Arijit Singh
+            },
+            {
+                q: "My favorite person's name starts with which letter (Female)?",
+                options: ["A", "R", "P", "M"],
+                ans: 1 // R
+            },
+            {
+                q: "Who holds the title of my Best Friend?",
+                options: ["Ritam", "Rudra", "Arjun", "Aniket"],
+                ans: 2 // Arjun
+            },
+            {
+                q: "Who is my favorite teacher from School?",
+                options: ["Arnab sir", "Reba Mam", "Dhol Sir", "Manas Sir"],
+                ans: 0 // Arnab sir
+            },
+            {
+                q: "Who is my favorite teacher of tuition classes?",
+                options: ["Bora", "Soroj Sir", "Indrani mam", "Anupam Sir"],
+                ans: 3 // Anupam Sir
+            },
+            {
+                q: "Which academic subject do I absolutely hate the most?",
+                options: ["Physics", "History", "Math", "Chemistry"],
+                ans: 2 // Math
+            },
+            {
+                q: "Who is the person I hate the absolute most?",
+                options: ["Shovon", "Anwesha", "Naiwrit", "Ritam"],
+                ans: 0 // Shovon
+            },
+            {
+                q: "What is my dream destination landscape?",
+                options: ["Sandy Beaches", "Mountain", "Forest Wildlife", "Desert Safari"],
+                ans: 1 // Mountain
+            },
+            {
+                q: "Which movie ranks as my all-time favorite?",
+                options: ["Avengers: Endgame", "Avenger: Infinity War", "Interstellar", "Avatar 2"],
+                ans: 1 // Avenger infinite war
+            },
+            {
+                q: "Am I a morning person or a night owl?",
+                options: ["Early Bird ☀️", "Night Owl 🦉", "All-Day Sleeper 😴", "It's completely random!"],
+                ans: 1 // Night Owl (Night person)
+            },
+            {
+                q: "If I could have one superpower, what would it be?",
+                options: ["Invisibility", "Teleportation ✈️", "Mind Reading 🧠", "Time Travel ⏳"],
+                ans: 3 // Time Travel
+            },
+            {
+                q: "What is my absolute favorite drink?",
+                options: ["Chai / Tea ☕", "Hot/Cold Coffee 🥤", "Soft Drinks / Cold Drinks 🥤", "Fresh Fruit Juice 🍹"],
+                ans: 0 // Chai / Tea
+            },
+            {
+                q: "How do I react when I get extremely angry?",
+                options: ["I become completely silent 🤫", "I start arguing loudly 🗣️", "I throw things around 😡", "I start laughing sarcastically 😂"],
+                ans: 0 // I become completely silent
+            },
+            {
+                q: "Which social media app do I spend the most time on?",
+                options: ["Instagram 📸", "WhatsApp 💬", "YouTube 🎥", "Snapchat 👻"],
+                ans: 0 // Instagram
+            },
+            {
+                q: "What kind of movie genre do I enjoy watching the most?",
+                options: ["Action & Sci-Fi 🚀", "Sad / Melancholic Drama 😢", "Comedy & Fun 🎭", "Horror & Mystery 👻"],
+                ans: 1 // Sad / Melancholic Drama
+            },
+            {
+                q: "What is my biggest bad habit?",
+                options: ["Nail-biting 😬", "Procrastination ('Pore dekha jabe') 🦥", "Overthinking 🤯", "Impulsive shopping 💸"],
+                ans: 1 // Procrastination ("Pore dekha jabe")
+            },
+            {
+                q: "If I ever get a tattoo, what would it be?",
+                options: ["A minimalist compass 🧭", "Her Name 💖", "A musical note 🎸", "I would never get one!"],
+                ans: 1 // Her Name
+            },
+            {
+                q: "Am I more of an introvert or an extrovert?",
+                options: ["Pure Introvert 🏠", "Pure Extrovert 🥳", "Ambivert (Perfect Balance) ⚖️", "Anti-social 👽"],
+                ans: 0 // Pure Introvert
+            },
+            {
+                q: "Which season is my absolute favorite?",
+                options: ["Hot Summer ☀️", "Cozy Winter ❄️", "Rainy Monsoon 🌧️", "Pleasant Spring 🌸"],
+                ans: 1 // Cozy Winter
+            },
+            {
+                q: "If I could spend a day with one celebrity, who would it be?",
+                options: ["Arijit Singh 🎤", "Robert Downey Jr. 🕶️", "Virat Kohli 🏏", "Selena Gomez 🎶"],
+                ans: 2 // Virat Kohli
+            },
+            {
+                q: "What is my biggest secret fear?",
+                options: ["Spiders & Bugs 🕷️", "Extreme Heights ⛰️", "Losing my favorite person 😶", "Stage fear 🎤"],
+                ans: 2 // Losing my favorite person
+            },
+            {
+                q: "What is my signature style of outfit?",
+                options: ["Casual Outfits 👕", "Premium Formals 👔", "Oversized Hoodies 🧥", "Traditional wear 👑"],
+                ans: 0 // Casual Outfits
+            },
+            {
+                q: "How long can I realistically survive without my phone?",
+                options: ["Less than 5 hours 📱", "A full day easily 🗓️", "A whole week if needed 🌲", "My phone is glued to my hand 🤝"],
+                ans: 0 // Less than 5 hours
+            },
+            {
+                q: "If I could pack my bags right now, where would I go?",
+                options: ["A quiet mountain cabin 🏔️", "A luxury beach resort 🏖️", "A historic European city 🏰", "An adventure jungle safari 🦁"],
+                ans: 0 // A quiet mountain cabin
+            }
+        ];
+
+        // Core App State Configuration
+        let selectedAssessments = PROFILE_ASSESSMENTS; // Full 29 questions pool
+        let currentIdx = 0;
+        let totalScoreVal = 0;
+        let choiceRecord = [];
+        let globalTimerId = null;
+        let countSecondsRemaining = 15;
+        let currentStreakCount = 0;
+        let highestStreakObtained = 0;
+        
+        // Dynamic Biosensor Speed Analysis arrays
+        let questionStartTimestamp = 0;
+        let speedHeatmapData = []; // Records seconds taken for each question
+        
+        // Lifelines and powerups state
+        let isLifeline5050Used = false;
+        let isLifelineSkipUsed = false;
+        let isDoublePowerupActivated = false;
+
+        // Init action on load
+        window.addEventListener('DOMContentLoaded', () => {
+            refreshLeaderboardRows();
+        });
+
+        // Score records operations via LocalStorage
+        function fetchLocalHighScores() {
+            const data = localStorage.getItem('who_knows_me_best_v2_data');
+            return data ? JSON.parse(data) : [];
+        }
+
+        function commitLocalHighScore(name, score) {
+            const currentList = fetchLocalHighScores();
+            currentList.push({ name: name, score: score, timestamp: new Date().toLocaleDateString() });
+            currentList.sort((a, b) => b.score - a.score);
+            localStorage.setItem('who_knows_me_best_v2_data', JSON.stringify(currentList.slice(0, 5)));
+        }
+
+        function refreshLeaderboardRows() {
+            const list = fetchLocalHighScores();
+            const wrapper = document.getElementById('leaderboard-preview');
+            const listContainer = document.getElementById('leaderboard-rows');
+            listContainer.innerHTML = '';
+
+            if (list.length > 0) {
+                wrapper.classList.remove('hidden');
+                list.forEach((item, index) => {
+                    const el = document.createElement('div');
+                    el.className = "flex justify-between items-center p-2 rounded-xl bg-slate-950/40 border border-slate-850 dark:border-slate-800";
+                    el.innerHTML = `
+                        <span class="font-medium text-slate-300"><span class="text-indigo-400 font-bold">#${index+1}</span> ${item.name}</span>
+                        <span class="font-bold text-emerald-400">${item.score} / 29</span>
+                    `;
+                    listContainer.appendChild(el);
+                });
+            } else {
+                wrapper.classList.add('hidden');
+            }
+        }
+
+        // Launch Game
+        function startQuizEngine() {
+            const nameInput = document.getElementById('player-name').value.trim();
+            if (!nameInput) {
+                alert("Please enter your name before launching!");
+                return;
+            }
+            playerName = nameInput;
+            currentIdx = 0;
+            totalScoreVal = 0;
+            choiceRecord = [];
+            currentStreakCount = 0;
+            highestStreakObtained = 0;
+            speedHeatmapData = [];
+            
+            // Reset Lifelines and Power-ups
+            isLifeline5050Used = false;
+            isLifelineSkipUsed = false;
+            isDoublePowerupActivated = false;
+
+            const btn5050 = document.getElementById('lifeline-5050');
+            btn5050.disabled = false;
+            btn5050.className = "px-2 py-1 rounded-lg bg-indigo-600/20 border border-indigo-500/30 text-[10px] font-bold text-indigo-300 hover:bg-indigo-600/40 transition-all tap-scale";
+
+            const btnSkip = document.getElementById('lifeline-skip');
+            btnSkip.disabled = false;
+            btnSkip.className = "px-2 py-1 rounded-lg bg-indigo-600/20 border border-indigo-500/30 text-[10px] font-bold text-indigo-300 hover:bg-indigo-600/40 transition-all tap-scale";
+
+            const btnDouble = document.getElementById('powerup-double');
+            btnDouble.disabled = false;
+            btnDouble.className = "px-2 py-1 rounded-lg bg-purple-600/20 border border-purple-500/30 text-[10px] font-bold text-purple-300 hover:bg-purple-600/40 transition-all tap-scale";
+
+            document.getElementById('double-score-indicator').classList.add('hidden');
+
+            // Unlock audio system
+            initializeAudioEngine();
+            if (!isBGMMuted) {
+                startAmbientBgm();
+            }
+
+            // Toggle screens
+            document.getElementById('screen-welcome').classList.add('hidden');
+            document.getElementById('screen-quiz').classList.remove('hidden');
+
+            renderActiveQuestion();
+        }
+
+        // Live Countdown Clock Logic
+        function startStepTimer() {
+            clearInterval(globalTimerId);
+            countSecondsRemaining = 15;
+            document.getElementById('timer-numeric-val').innerText = countSecondsRemaining;
+            
+            const ring = document.getElementById('timer-ring-indicator');
+            ring.style.strokeDashoffset = 0;
+
+            // Track start time to calculate speed
+            questionStartTimestamp = Date.now();
+
+            globalTimerId = setInterval(() => {
+                countSecondsRemaining--;
+                document.getElementById('timer-numeric-val').innerText = countSecondsRemaining;
+
+                // Adjust Excitement Sensor (ECG) & BPM text dynamically based on time left
+                const pulseRate = 75 + ((15 - countSecondsRemaining) * 5); // BPM increases as time decreases
+                document.getElementById('pulse-rate-text').innerText = `${pulseRate} BPM`;
+                
+                // Animate SVG wave duration based on tension
+                const waveDuration = Math.max(0.6, 3 - ((15 - countSecondsRemaining) * 0.18));
+                document.getElementById('heart-pulse-svg').querySelector('path').style.animationDuration = `${waveDuration}s`;
+
+                // PLAY THE TICK-TICK SOUND ON EVERY SECOND DECREMENT
+                if (countSecondsRemaining <= 3 && countSecondsRemaining >= 0) {
+                    playSynthFX('tick', 900); // Higher pitch for warning tick
+                } else if (countSecondsRemaining >= 0) {
+                    playSynthFX('tick', 650); // Regular rhythmic tick sound
+                }
+
+                // Update Ring dash offset path
+                const totalDash = 113; 
+                const offsetProgress = totalDash - (totalDash * countSecondsRemaining) / 15;
+                ring.style.strokeDashoffset = offsetProgress;
+
+                if (countSecondsRemaining <= 0) {
+                    clearInterval(globalTimerId);
+                    handleStepTimeOut();
+                }
+            }, 1000);
+        }
+
+        function renderActiveQuestion() {
+            startStepTimer();
+
+            // Setup Streaks interface state
+            const streakBadge = document.getElementById('streak-badge');
+            if (currentStreakCount >= 3) {
+                streakBadge.classList.remove('hidden');
+                document.getElementById('streak-count').innerText = currentStreakCount;
+                
+                // Dynamic flame styling effect on glows
+                document.getElementById('dynamic-bg-glow-left').className = "absolute -top-12 -left-12 w-32 h-32 bg-orange-600 rounded-full blur-3xl opacity-30 pointer-events-none transition-all duration-500";
+                document.getElementById('dynamic-bg-glow-right').className = "absolute -bottom-12 -right-12 w-32 h-32 bg-red-600 rounded-full blur-3xl opacity-30 pointer-events-none transition-all duration-500";
+            } else {
+                streakBadge.classList.add('hidden');
+                document.getElementById('dynamic-bg-glow-left').className = "absolute -top-12 -left-12 w-32 h-32 bg-indigo-500 rounded-full blur-3xl opacity-20 pointer-events-none transition-all duration-500";
+                document.getElementById('dynamic-bg-glow-right').className = "absolute -bottom-12 -right-12 w-32 h-32 bg-purple-500 rounded-full blur-3xl opacity-20 pointer-events-none transition-all duration-500";
+            }
+
+            // Headers details setup
+            document.getElementById('quiz-progress').innerText = `Q ${currentIdx + 1}/29`;
+            document.getElementById('quiz-score').innerText = totalScoreVal;
+
+            const q = selectedAssessments[currentIdx];
+            document.getElementById('question-text').innerText = q.q;
+
+            const listContainer = document.getElementById('options-container');
+            listContainer.innerHTML = '';
+
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = "w-full text-left py-3.5 px-4 rounded-xl bg-slate-800/50 border border-slate-750 dark:bg-slate-800/50 hover:border-indigo-500/50 text-slate-100 dark:text-slate-100 light:text-slate-800 transition-all duration-200 tap-scale flex justify-between items-center text-sm font-medium shadow-sm option-btn";
+                btn.innerHTML = `<span>${opt}</span> <span class="indicator text-xs"></span>`;
+                btn.onclick = () => selectAssessmentAnswer(idx, btn);
+                listContainer.appendChild(btn);
+            });
+        }
+
+        // --- LIFELINES & POWER-UPS SYSTEM ---
+        
+        // 1. 50:50 Lifeline
+        function useLifeline5050() {
+            if (isLifeline5050Used) return;
+            isLifeline5050Used = true;
+            playSynthFX('lifeline');
+
+            const currentQ = selectedAssessments[currentIdx];
+            const correctIdx = currentQ.ans;
+            const buttons = document.querySelectorAll('.option-btn');
+
+            let eliminatedCount = 0;
+            const shuffleList = [0, 1, 2, 3].sort(() => Math.random() - 0.5);
+
+            shuffleList.forEach(idx => {
+                if (idx !== correctIdx && eliminatedCount < 2) {
+                    buttons[idx].style.opacity = "0.2";
+                    buttons[idx].style.pointerEvents = "none";
+                    eliminatedCount++;
+                }
+            });
+
+            const btn = document.getElementById('lifeline-5050');
+            btn.disabled = true;
+            btn.className = "px-2 py-1 rounded-lg bg-slate-800 border border-slate-700 text-[10px] font-bold text-slate-500 opacity-50 cursor-not-allowed";
+        }
+
+        // 2. Skip Lifeline
+        function useSkipLifeline() {
+            if (isLifelineSkipUsed) return;
+            isLifelineSkipUsed = true;
+            clearInterval(globalTimerId);
+            playSynthFX('lifeline');
+
+            choiceRecord.push(-2); // -2 is code for Skipped Question
+            speedHeatmapData.push(0); // Skipped speed counts as 0
+            
+            // Notification toast
+            const info = document.createElement('div');
+            info.className = "text-center text-xs font-bold text-indigo-400 mt-2 animate-pulse";
+            info.innerText = "⏭️ Question Skipped!";
+            document.getElementById('options-container').appendChild(info);
+
+            const btn = document.getElementById('lifeline-skip');
+            btn.disabled = true;
+            btn.className = "px-2 py-1 rounded-lg bg-slate-800 border border-slate-700 text-[10px] font-bold text-slate-500 opacity-50 cursor-not-allowed";
+
+            // Turn off 2x if it was activated
+            isDoublePowerupActivated = false;
+            document.getElementById('double-score-indicator').classList.add('hidden');
+
+            advanceSequence();
+        }
+
+        // 3. Risk & Reward x2 Double Powerup
+        function activateDoubleScore() {
+            if (isDoublePowerupActivated) return;
+            isDoublePowerupActivated = true;
+            playSynthFX('lifeline');
+
+            document.getElementById('double-score-indicator').classList.remove('hidden');
+
+            const btn = document.getElementById('powerup-double');
+            btn.disabled = true;
+            btn.className = "px-2 py-1 rounded-lg bg-slate-800 border border-slate-700 text-[10px] font-bold text-slate-500 opacity-50 cursor-not-allowed";
+        }
+
+        function selectAssessmentAnswer(chosenIdx, clickedBtn) {
+            clearInterval(globalTimerId);
+            const currentQ = selectedAssessments[currentIdx];
+            const correctIdx = currentQ.ans;
+            const buttons = document.querySelectorAll('.option-btn');
+
+            // Calculate duration spent on this question
+            const durationSec = Math.round((Date.now() - questionStartTimestamp) / 1000);
+            speedHeatmapData.push(durationSec);
+
+            choiceRecord.push(chosenIdx);
+            buttons.forEach(btn => btn.disabled = true);
+
+            const isCorrect = chosenIdx === correctIdx;
+
+            if (isCorrect) {
+                // Determine normal or double points
+                const pointsEarned = isDoublePowerupActivated ? 2 : 1;
+                totalScoreVal += pointsEarned;
+                
+                currentStreakCount++;
+                if (currentStreakCount > highestStreakObtained) {
+                    highestStreakObtained = currentStreakCount;
+                }
+
+                if (currentStreakCount === 3) {
+                    playSynthFX('streak');
+                } else {
+                    playSynthFX('correct');
+                }
+                
+                clickedBtn.classList.add('bg-emerald-950/70', 'border-emerald-500/80', 'text-emerald-100');
+                clickedBtn.querySelector('.indicator').innerHTML = isDoublePowerupActivated ? "🟢 Correct (+2)" : "🟢 Correct (+1)";
+            } else {
+                currentStreakCount = 0; // Reset
+                
+                // Deduct 1 point if Double powerup was activated but failed
+                if (isDoublePowerupActivated) {
+                    totalScoreVal = Math.max(0, totalScoreVal - 1);
+                }
+
+                playSynthFX('wrong');
+                clickedBtn.classList.add('bg-rose-950/70', 'border-rose-500/80', 'text-rose-100');
+                clickedBtn.querySelector('.indicator').innerHTML = isDoublePowerupActivated ? "🔴 Wrong (-1 Point)" : "🔴 Wrong";
+
+                // Highlight correct element choice
+                const correctBtn = buttons[correctIdx];
+                correctBtn.classList.add('bg-emerald-950/40', 'border-emerald-500/40', 'text-emerald-200');
+            }
+
+            // Clean 2X Indicator
+            isDoublePowerupActivated = false;
+            document.getElementById('double-score-indicator').classList.add('hidden');
+
+            advanceSequence();
+        }
+
+        function handleStepTimeOut() {
+            const buttons = document.querySelectorAll('.option-btn');
+            const correctIdx = selectedAssessments[currentIdx].ans;
+            
+            // Record 15 seconds max duration for timeout
+            speedHeatmapData.push(15);
+
+            choiceRecord.push(-1); // -1 is code for timeout
+            currentStreakCount = 0;
+
+            buttons.forEach(btn => btn.disabled = true);
+            playSynthFX('wrong');
+
+            const correctBtn = buttons[correctIdx];
+            correctBtn.classList.add('bg-emerald-950/40', 'border-emerald-500/40', 'text-emerald-200');
+
+            // Feedback Toast overlay placement
+            const info = document.createElement('div');
+            info.className = "text-center text-xs font-bold text-rose-400 mt-2 animate-pulse";
+            info.innerText = "⏳ Time Out!";
+            document.getElementById('options-container').appendChild(info);
+
+            // Clean 2X Indicator
+            isDoublePowerupActivated = false;
+            document.getElementById('double-score-indicator').classList.add('hidden');
+
+            advanceSequence();
+        }
+
+        function advanceSequence() {
+            setTimeout(() => {
+                if (currentIdx < selectedAssessments.length - 1) {
+                    currentIdx++;
+                    renderActiveQuestion();
+                } else {
+                    triggerSummaryEvaluation();
+                }
+            }, 1400);
+        }
+
+        function triggerSummaryEvaluation() {
+            clearInterval(globalTimerId);
+            stopAmbientBgm();
+            document.getElementById('screen-quiz').classList.add('hidden');
+            document.getElementById('screen-results').classList.remove('hidden');
+
+            // Record scorecard locally
+            commitLocalHighScore(playerName, totalScoreVal);
+
+            // Interface text variables setup (Maximum pool is 29)
+            document.getElementById('final-score').innerText = `${totalScoreVal} / 29`;
+            const accuracy = Math.round((totalScoreVal / 29) * 100);
+            document.getElementById('accuracy-rate').innerText = `${accuracy}%`;
+            document.getElementById('highest-streak-val').innerText = highestStreakObtained;
+
+            // Generate Dosti Chemistry Meter dynamically
+            const chemistryScore = Math.min(100, Math.round((totalScoreVal / 29) * 100));
+            const ring = document.getElementById('chemistry-progress-ring');
+            const totalDash = 163; // 2 * Math.PI * 26
+            const offset = totalDash - (totalDash * chemistryScore) / 100;
+            ring.style.strokeDashoffset = offset;
+            document.getElementById('chemistry-percentage-text').innerText = `${chemistryScore}%`;
+
+            // Setup Chemistry text labels & messages dynamically based on low, medium and high scores
+            let chemistryLabel = "";
+            let reactionEmoji = "🏆";
+            let reactionTitle = "";
+            let reactionMemeComment = "";
+
+            if (totalScoreVal >= 23) { // HIGH SCORE TIER (23-29)
+                chemistryLabel = "💖 Ultimate Soulmate (80%+)";
+                reactionEmoji = "👑";
+                reactionTitle = "Ultimate Best Friend! 💖";
+                reactionMemeComment = "Absolutely phenomenal! You know me inside out, maybe even better than I know myself. You are an official certified gold-standard soulmate! 🌟";
+                triggerGoldStandardCelebration();
+            } else if (totalScoreVal >= 12) { // MEDIUM SCORE TIER (12-22)
+                chemistryLabel = "🤝 Good Companion (40%-79%)";
+                reactionEmoji = "😏";
+                reactionTitle = "Loyal Companion! ☕";
+                reactionMemeComment = "Not bad at all! You know a fair amount of details about my lifestyle, but there are still plenty of secrets left for you to discover. Let's grab coffee soon! ☕";
+                triggerNormalConfettiBurst();
+            } else { // LOW SCORE TIER (0-11)
+                chemistryLabel = "🎭 Total Stranger (Below 40%)";
+                reactionEmoji = "🤡";
+                reactionTitle = "Total Stranger Alert! 🛑";
+                reactionMemeComment = "Oops! It seems you don't know me very well. We definitely need to spend more time hanging out and gossiping. Call me right now to update your facts! 😂";
+            }
+
+            document.getElementById('chemistry-label').innerText = chemistryLabel;
+            document.getElementById('meme-emoji').innerText = reactionEmoji;
+            document.getElementById('result-headline').innerText = reactionTitle;
+            document.getElementById('meme-comment').innerText = reactionMemeComment;
+
+            // Analyze Speed Heatmap Data
+            let bulletCount = 0;
+            let perfectCount = 0;
+            let lazyCount = 0;
+
+            speedHeatmapData.forEach(sec => {
+                if (sec > 0 && sec < 4) bulletCount++;
+                else if (sec >= 4 && sec <= 8) perfectCount++;
+                else if (sec > 8) lazyCount++;
+            });
+
+            document.getElementById('bullet-speed-count').innerText = bulletCount;
+            document.getElementById('perfect-speed-count').innerText = perfectCount;
+            document.getElementById('lazy-speed-count').innerText = lazyCount;
+
+            // Prepare Certificate view
+            document.getElementById('cert-user-name').innerText = playerName;
+            document.getElementById('cert-score').innerText = `${totalScoreVal}/29`;
+            document.getElementById('cert-date').innerText = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+
+            // Generate answer review matrix table
+            const keyContainer = document.getElementById('answer-key-list');
+            keyContainer.innerHTML = '';
+
+            selectedAssessments.forEach((item, index) => {
+                const selectedChoice = choiceRecord[index];
+                const matchedVal = selectedChoice === item.ans;
+                const row = document.createElement('div');
+                row.className = "flex justify-between items-start gap-2 border-b border-slate-800 pb-1.5 text-left";
+                
+                let answerText = "";
+                if (selectedChoice === -1) {
+                    answerText = "Timed Out ⏰";
+                } else if (selectedChoice === -2) {
+                    answerText = "Skipped ⏭️";
+                } else {
+                    answerText = item.options[selectedChoice] || 'None';
+                }
+
+                row.innerHTML = `
+                    <span class="text-slate-300 dark:text-slate-300 light:text-slate-700 leading-tight">${index+1}. ${item.options[item.ans]} 
+                        <span class="text-[10px] text-slate-500 block">Your Input: ${answerText}</span>
+                    </span>
+                    <span class="text-[10px] font-semibold whitespace-nowrap ${matchedVal ? 'text-emerald-400' : (selectedChoice === -2 ? 'text-indigo-400' : 'text-rose-400')}">
+                        ${matchedVal ? '✓ Correct' : (selectedChoice === -2 ? 'Skipped' : '✗ Incorrect')}
+                    </span>
+                `;
+                keyContainer.appendChild(row);
+            });
+        }
+
+        // Celebrate transitions
+        function triggerGoldStandardCelebration() {
+            playSynthFX('applause');
+            const animationEnd = Date.now() + 3000;
+            const dynamicColors = ['#f59e0b', '#3b82f6', '#ec4899', '#10b981'];
+
+            (function runFrame() {
+                confetti({
+                    particleCount: 5,
+                    angle: 60,
+                    spread: 60,
+                    origin: { x: 0 },
+                    colors: dynamicColors
+                });
+                confetti({
+                    particleCount: 5,
+                    angle: 120,
+                    spread: 60,
+                    origin: { x: 1 },
+                    colors: dynamicColors
+                });
+
+                if (Date.now() < animationEnd) {
+                    requestAnimationFrame(runFrame);
+                }
+            }());
+        }
+
+        function triggerNormalConfettiBurst() {
+            playSynthFX('applause');
+            confetti({
+                particleCount: 90,
+                spread: 80,
+                origin: { y: 0.6 }
+            });
+        }
+
+        // Safe screenshot capturing
+        function downloadScreenshotCertificate() {
+            const el = document.getElementById('certificate-container');
+            
+            html2canvas(el, {
+                backgroundColor: '#020617',
+                scale: 2, 
+                logging: false,
+                useCORS: true
+            }).then(canvas => {
+                const imageUri = canvas.toDataURL("image/png");
+                const link = document.createElement('a');
+                link.download = `${playerName}_Friendship_Certificate.png`;
+                link.href = imageUri;
+                link.click();
+            }).catch(err => {
+                console.error("Screenshot system error:", err);
+                alert("Mobile browser limitation! Please take a direct screen capture of your certificate!");
+            });
+        }
+
+        // Score Card Clipboard sharing
+        function shareScoreCard() {
+            const phrase = `🔥 Do You Know Me Best? - I took the quiz and scored ${totalScoreVal}/29! Do you think you can score higher? Try it out now! 👇`;
+            
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(phrase).then(() => {
+                    alert("Score card copied to clipboard! Share it with your friends!");
+                }).catch(() => {
+                    fallbackDirectCopy(phrase);
+                });
+            } else {
+                fallbackDirectCopy(phrase);
+            }
+        }
+
+        function fallbackDirectCopy(textVal) {
+            const hiddenArea = document.createElement("textarea");
+            hiddenArea.value = textVal;
+            document.body.appendChild(hiddenArea);
+            hiddenArea.select();
+            document.execCommand('copy');
+            document.body.removeChild(hiddenArea);
+            alert("Score copied to clipboard! Paste and share!");
+        }
+    </script>
+</body>
+</html>
+
+```
